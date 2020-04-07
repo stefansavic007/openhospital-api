@@ -2,6 +2,8 @@ package org.isf.admtype.dto;
 
 import javax.validation.constraints.NotNull;
 
+import io.swagger.annotations.ApiModelProperty;
+
 /**
  * Not used anymore
  * @author antonio
@@ -9,8 +11,13 @@ import javax.validation.constraints.NotNull;
  */
 
 public class AdmissionTypeDTO {
-	private String code;
+	
 	@NotNull
+	@ApiModelProperty(notes = "code of the admission type", example="A", position = 1)
+	private String code;
+	
+	@NotNull
+	@ApiModelProperty(notes = "description of the admission type", example="AMBULANCE", position = 2)
     private String description;
 	
 	public String getCode() {
