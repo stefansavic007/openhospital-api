@@ -50,10 +50,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@RestController
-@Api(value = "/stockmovements", produces = MediaType.APPLICATION_JSON_VALUE)
+@RestController(value = "stockmovements")
+@Tag(name = "Stock Movements")
+@SecurityRequirement(name = "bearerAuth")
 public class StockMovementController {
 	@Autowired
 	private MovementMapper movMapper;
@@ -75,17 +77,16 @@ public class StockMovementController {
 	 * 
 	 * @param movementDTOs - the list of {@link Movement}s
 	 * @param referenceNumber - the reference number to be set for all movements
-	 * 		   if {@link null}, each movements must have a different referenceNumber 
+	 * 		   if {@link null}, each movement must have a different referenceNumber
 	 * @return 
 	 * @throws OHServiceException 
 	 */
 	@PostMapping(value = "/stockmovements/charge", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Boolean> newMultipleChargingMovements(@RequestBody List<MovementDTO> movementDTOs, 
 			@RequestParam(name="ref", required=true) String referenceNumber) throws OHServiceException {
-		List<Movement> movements = new ArrayList<>();
-		movements.addAll(movMapper.map2ModelList(movementDTOs));
-		boolean done = movInsertingManager.newMultipleChargingMovements(movements, referenceNumber);
-		return ResponseEntity.status(HttpStatus.CREATED).body(done);
+		List<Movement> movements = new ArrayList<>(movMapper.map2ModelList(movementDTOs));
+		movInsertingManager.newMultipleChargingMovements(movements, referenceNumber);
+		return ResponseEntity.status(HttpStatus.CREATED).body(true);
 	}
 	
 	/**
@@ -93,17 +94,16 @@ public class StockMovementController {
 	 * 
 	 * @param movementDTOs - the list of {@link Movement}s
 	 * @param referenceNumber - the reference number to be set for all movements
-	 * 		   if {@link null}, each movements must have a different referenceNumber 
+	 * 		   if {@link null}, each movement must have a different referenceNumber
 	 * @return 
 	 * @throws OHServiceException 
 	 */
 	@PostMapping(value = "/stockmovements/discharge", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Boolean> newMultipleDischargingMovements(@RequestBody List<MovementDTO> movementDTOs, 
 			@RequestParam(name="ref", required=true) String referenceNumber) throws OHServiceException {
-		List<Movement> movements = new ArrayList<>();
-		movements.addAll(movMapper.map2ModelList(movementDTOs));
-		boolean done = movInsertingManager.newMultipleDischargingMovements(movements, referenceNumber);
-		return ResponseEntity.status(HttpStatus.CREATED).body(done);
+		List<Movement> movements = new ArrayList<>(movMapper.map2ModelList(movementDTOs));
+		movInsertingManager.newMultipleDischargingMovements(movements, referenceNumber);
+		return ResponseEntity.status(HttpStatus.CREATED).body(true);
 	}
 	
 	/**
